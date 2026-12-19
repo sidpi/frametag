@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title">
+  <title id="title">FrameTag</title>
+  <defs>
+    <linearGradient id="ink" x2="1" y2="1">
+      <stop stop-color="#103841"/>
+      <stop offset="1" stop-color="#06090D"/>
+    </linearGradient>
+    <linearGradient id="film" x2=".35" y2="1">
+      <stop stop-color="#98FCE2"/>
+      <stop offset="1" stop-color="#30CDB5"/>
+    </linearGradient>
+    <linearGradient id="tag" x2=".8" y2="1">
+      <stop stop-color="#FFDA91"/>
+      <stop offset="1" stop-color="#FF9D43"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#ink)"/>
+  <path fill="url(#film)" fill-rule="evenodd" d="
+    M124 96H334Q384 96 384 146V170L366 152Q355 142 340 142H136Q120 142 120 158V354Q120 370 136 370H340Q355 370 366 360L384 342V366Q384 416 334 416H124Q72 416 72 364V148Q72 96 124 96Z
+    M134 110h32v18h-32Z M186 110h32v18h-32Z M238 110h32v18h-32Z M290 110h32v18h-32Z
+    M134 384h32v18h-32Z M186 384h32v18h-32Z M238 384h32v18h-32Z M290 384h32v18h-32Z"/>
+  <path fill="url(#tag)" fill-rule="evenodd" d="
+    M174 168H334Q346 168 355 177L420 242Q434 256 420 270L355 335Q346 344 334 344H174Q146 344 146 316V196Q146 168 174 168Z
+    M214 216Q214 201 227 208L295 247Q310 256 295 265L227 304Q214 311 214 296Z
+    M374 256a16 16 0 1 1-32 0 16 16 0 1 1 32 0Z"/>
+</svg>

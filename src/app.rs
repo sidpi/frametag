@@ -6,7 +6,8 @@ use glassloom::gpui::{
     div, ease_out_quint, prelude::*, px, rgb,
 };
 use glassloom::{
-    GlassButton, GlassFileImporter, GlassProgressView, GlassSurface, GlassTextField,
+    GlassButton, GlassFileImporter, GlassImage, GlassImageData, GlassProgressView, GlassSurface,
+    GlassTextField,
 };
 
 use crate::rune_host;
@@ -19,6 +20,7 @@ const GOOD: u32 = 0x5EE6B8;
 const ACCENT: u32 = 0xFFB25E;
 const BAD: u32 = 0xFF7B6E;
 const LINE: u32 = 0x1C252F;
+const LOGO_PNG: &[u8] = include_bytes!("../assets/frametag.png");
 
 #[derive(Clone, Copy, PartialEq)]
 enum Phase {
@@ -61,11 +63,16 @@ pub struct TitleChanger {
     reveal_seq: u64,
     generation: u64,
     ffmpeg_ready: bool,
+    logo: Option<GlassImage>,
     task: Option<Task<()>>,
 }
 
 impl TitleChanger {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let logo = GlassImageData::from_encoded(LOGO_PNG, 1.0)
+            .ok()
+            .map(|data| data.into_image(cx).scaled_to_fit());
+
         Self {
             path_input: cx.new(|cx| GlassTextField::new("Path to a video file", window, cx)),
             title_input: cx.new(|cx| GlassTextField::new("Title", window, cx)),
@@ -82,6 +89,7 @@ impl TitleChanger {
             reveal_seq: 0,
             generation: 0,
             ffmpeg_ready: video::ffmpeg_ready(),
+            logo,
             task: None,
         }
     }
@@ -519,7 +527,7 @@ impl Render for TitleChanger {
                             .flex()
                             .flex_col()
                             .gap(px(18.))
-                            .child(header(self.ffmpeg_ready, install_button))
+                            .child(header(self.logo.as_ref(), self.ffmpeg_ready, install_button))
                             .child(
                                 div()
                                     .flex()
@@ -644,7 +652,11 @@ fn backdrop() -> Div {
         )
 }
 
-fn header(ffmpeg_ready: bool, install_button: GlassButton) -> Div {
+fn header(
+    logo: Option<&GlassImage>,
+    ffmpeg_ready: bool,
+    install_button: GlassButton,
+) -> Div {
     div()
         .flex()
         .items_center()
@@ -652,20 +664,29 @@ fn header(ffmpeg_ready: bool, install_button: GlassButton) -> Div {
         .child(
             div()
                 .flex()
-                .flex_col()
-                .gap(px(4.))
+                .items_center()
+                .gap(px(14.))
+                .when_some(logo.cloned(), |element, image| {
+                    element.child(div().size(px(44.)).flex_none().child(image))
+                })
                 .child(
                     div()
-                        .text_size(px(22.))
-                        .font_weight(FontWeight::BOLD)
-                        .text_color(rgb(TEXT))
-                        .child("FrameTag"),
-                )
-                .child(
-                    div()
-                        .text_size(px(13.))
-                        .text_color(rgb(MUTED))
-                        .child("Read and edit the metadata of any video file, driven by Rune scripts"),
+                        .flex()
+                        .flex_col()
+                        .gap(px(4.))
+                        .child(
+                            div()
+                                .text_size(px(22.))
+                                .font_weight(FontWeight::BOLD)
+                                .text_color(rgb(TEXT))
+                                .child("FrameTag"),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(13.))
+                                .text_color(rgb(MUTED))
+                                .child("Read and edit the metadata of any video file, driven by Rune scripts"),
+                        ),
                 ),
         )
         .child(

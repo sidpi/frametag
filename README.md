@@ -1,6 +1,20 @@
-# FrameTag
+<p align="center">
+  <img src="assets/frametag.png" alt="FrameTag logo" width="128" height="128" />
+</p>
 
-Edit the metadata stored inside your video files — title, artist, album, comment, genre and year — from a native desktop window.
+<h1 align="center">FrameTag</h1>
+
+<p align="center">
+  Edit the metadata stored inside your video files — title, artist, album, comment, genre and year — from a native desktop window.
+</p>
+
+<p align="center">
+  <a href="https://github.com/sidpi/frametag/actions/workflows/portable.yml"><img src="https://github.com/sidpi/frametag/actions/workflows/portable.yml/badge.svg" alt="Portable zip" /></a>
+  <a href="https://github.com/sidpi/frametag/releases"><img src="https://img.shields.io/github/v/release/sidpi/frametag" alt="GitHub Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
+  <a href="#download"><img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6" alt="Platform: Windows x64" /></a>
+  <a href="#build-from-source"><img src="https://img.shields.io/badge/Rust-2024-B7410E?logo=rust&logoColor=white" alt="Rust 2024" /></a>
+</p>
 
 FrameTag is a small Windows desktop app written in Rust. It reads the existing tags with FFprobe, shows the file's format, duration and streams, and writes your edits back into the file. Edits run through an embedded [Rune](https://github.com/rune-rs/rune) script, and the FFmpeg and FFprobe binaries needed for any container are bundled with the portable download or fetched on demand.
 
