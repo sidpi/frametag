@@ -2,6 +2,7 @@
 
 mod app;
 mod rune_host;
+mod updater;
 mod video;
 
 use app::TitleChanger;
@@ -50,6 +51,14 @@ fn run_command(args: &[String]) -> Result<(), String> {
         "install" => {
             video::install_ffmpeg()?;
             println!("FFmpeg installed.");
+            Ok(())
+        }
+        "check-update" => {
+            println!("current: {}", updater::CURRENT_TAG);
+            match updater::check_latest()? {
+                Some(update) => println!("Update available: {}", update.tag),
+                None => println!("Up to date ({})", updater::CURRENT_TAG),
+            }
             Ok(())
         }
         "probe" => {

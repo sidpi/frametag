@@ -6,11 +6,12 @@ use glassloom::gpui::{
     div, ease_out_quint, prelude::*, px, rgb,
 };
 use glassloom::{
-    GlassButton, GlassFileImporter, GlassImage, GlassImageData, GlassProgressView, GlassSurface,
-    GlassTextField,
+    GlassButton, GlassButtonSize, GlassButtonStyle, GlassFileImporter, GlassImage, GlassImageData,
+    GlassProgressView, GlassSurface, GlassTextField,
 };
 
 use crate::rune_host;
+use crate::updater::{self, ReleaseUpdate};
 use crate::video::{self, MediaInfo};
 
 const INK: u32 = 0x06090D;
@@ -29,6 +30,7 @@ enum Phase {
     Ready,
     Saving,
     Installing,
+    Updating,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -63,8 +65,10 @@ pub struct TitleChanger {
     reveal_seq: u64,
     generation: u64,
     ffmpeg_ready: bool,
+    available_update: Option<ReleaseUpdate>,
     logo: Option<GlassImage>,
     task: Option<Task<()>>,
+    update_task: Option<Task<()>>,
 }
 
 impl TitleChanger {
@@ -72,6 +76,18 @@ impl TitleChanger {
         let logo = GlassImageData::from_encoded(LOGO_PNG, 1.0)
             .ok()
             .map(|data| data.into_image(cx).scaled_to_fit());
+
+        let update_work = cx
+            .background_executor()
+            .spawn(async move { updater::check_latest() });
+        let update_task = cx.spawn(async move |weak, cx| {
+            if let Ok(Some(update)) = update_work.await {
+                let _ = weak.update(cx, |this, cx| {
+                    this.available_update = Some(update);
+                    cx.notify();
+                });
+            }
+        });
 
         Self {
             path_input: cx.new(|cx| GlassTextField::new("Path to a video file", window, cx)),
@@ -89,8 +105,10 @@ impl TitleChanger {
             reveal_seq: 0,
             generation: 0,
             ffmpeg_ready: video::ffmpeg_ready(),
+            available_update: None,
             logo,
             task: None,
+            update_task: Some(update_task),
         }
     }
 
@@ -334,6 +352,83 @@ impl TitleChanger {
         cx.notify();
     }
 
+    fn start_check_update(&mut self, cx: &mut Context<Self>) {
+        let work = cx
+            .background_executor()
+            .spawn(async move { updater::check_latest() });
+
+        self.update_task = Some(cx.spawn(async move |weak, cx| {
+            let result = work.await;
+            let _ = weak.update(cx, |this, cx| {
+                match result {
+                    Ok(Some(update)) => {
+                        let tag = update.tag.clone();
+                        this.available_update = Some(update);
+                        this.set_notice(format!("Update available: {tag}"), Tone::Good);
+                    }
+                    Ok(None) => {
+                        this.available_update = None;
+                        this.set_notice("Up to date", Tone::Good);
+                    }
+                    Err(message) => this.set_notice(message, Tone::Bad),
+                }
+                cx.notify();
+            });
+        }));
+
+        cx.notify();
+    }
+
+    fn start_update(&mut self, cx: &mut Context<Self>) {
+        let Some(update) = self.available_update.clone() else {
+            return;
+        };
+
+        let generation = self.generation.wrapping_add(1);
+        self.generation = generation;
+        self.phase = Phase::Updating;
+        self.begin_progress(&format!("Updating to {}", update.tag));
+        self.set_progress_fraction(0.0);
+
+        let (sender, mut receiver) = futures::channel::mpsc::unbounded::<f64>();
+
+        let work = cx.background_executor().spawn(async move {
+            updater::apply_update_with_progress(&update, move |fraction| {
+                let _ = sender.unbounded_send(fraction);
+            })
+        });
+
+        self.task = Some(cx.spawn(async move |weak, cx| {
+            while let Some(fraction) = receiver.next().await {
+                let _ = weak.update(cx, |this, cx| {
+                    if this.generation != generation {
+                        return;
+                    }
+                    this.set_progress_fraction(fraction);
+                    cx.notify();
+                });
+            }
+
+            let result = work.await;
+            let _ = weak.update(cx, |this, cx| {
+                if this.generation != generation {
+                    return;
+                }
+                match result {
+                    Ok(()) => cx.quit(),
+                    Err(message) => {
+                        this.phase = Phase::Ready;
+                        this.progress = None;
+                        this.set_notice(message, Tone::Bad);
+                        cx.notify();
+                    }
+                }
+            });
+        }));
+
+        cx.notify();
+    }
+
     fn facts(&self) -> AnyElement {
         let Some(info) = &self.info else {
             return div()
@@ -477,10 +572,12 @@ impl Render for TitleChanger {
         let save_entity = entity.clone();
         let install_entity = entity.clone();
         let choose_entity = entity.clone();
+        let check_entity = entity.clone();
+        let update_entity = entity.clone();
 
         let busy = matches!(
             self.phase,
-            Phase::Probing | Phase::Saving | Phase::Installing
+            Phase::Probing | Phase::Saving | Phase::Installing | Phase::Updating
         );
         let can_save = !busy && self.info.is_some();
 
@@ -503,6 +600,21 @@ impl Render for TitleChanger {
             let _ = install_entity.update(cx, |this, cx| this.start_install(cx));
         })
         .disabled(busy);
+
+        let version_button = GlassButton::new("version-check", updater::CURRENT_TAG, move |_, cx| {
+            let _ = check_entity.update(cx, |this, cx| this.start_check_update(cx));
+        })
+        .style(GlassButtonStyle::Bordered)
+        .control_size(GlassButtonSize::Regular)
+        .disabled(busy);
+
+        let update_button = self.available_update.as_ref().map(|update| {
+            GlassButton::new("apply-update", format!("Update {}", update.tag), move |_, cx| {
+                let _ = update_entity.update(cx, |this, cx| this.start_update(cx));
+            })
+            .prominent(true)
+            .disabled(busy)
+        });
 
         let facts = self.facts();
         let metadata_body = self.metadata_body();
@@ -527,7 +639,13 @@ impl Render for TitleChanger {
                             .flex()
                             .flex_col()
                             .gap(px(18.))
-                            .child(header(self.logo.as_ref(), self.ffmpeg_ready, install_button))
+                            .child(header(
+                                self.logo.as_ref(),
+                                self.ffmpeg_ready,
+                                install_button,
+                                version_button,
+                                update_button,
+                            ))
                             .child(
                                 div()
                                     .flex()
@@ -656,6 +774,8 @@ fn header(
     logo: Option<&GlassImage>,
     ffmpeg_ready: bool,
     install_button: GlassButton,
+    version_button: GlassButton,
+    update_button: Option<GlassButton>,
 ) -> Div {
     div()
         .flex()
@@ -694,6 +814,7 @@ fn header(
                 .flex()
                 .items_center()
                 .gap(px(10.))
+                .child(version_button)
                 .when(ffmpeg_ready, |element| {
                     element.child(
                         div()
@@ -719,7 +840,8 @@ fn header(
                                 .child("FFmpeg missing"),
                         )
                         .child(install_button)
-                }),
+                })
+                .when_some(update_button, |element, button| element.child(button)),
         )
 }
 

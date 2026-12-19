@@ -2149,7 +2149,9 @@ dependencies = [
  "mp4ameta",
  "rune",
  "serde_json",
+ "ureq",
  "winresource",
+ "zip",
 ]
 
 [[package]]

@@ -25,6 +25,7 @@ FrameTag is a small Windows desktop app written in Rust. It reads the existing t
 - Native file picker, or paste a path directly
 - Liquid Glass interface built on [Glassloom](https://github.com/cloakyard/glassloom) (GPUI)
 - Live progress bar for FFmpeg downloads and remuxing
+- Built-in auto-updater: checks GitHub Releases on launch and offers one-click updates of `frametag.exe` and docs while keeping existing FFmpeg/FFprobe binaries
 - Scripted edits: the write step is a Rune script (`scripts/apply.rn`) calling the native `video` module
 - No installer: unzip the portable build and run
 
@@ -78,7 +79,7 @@ cargo run
 
 ## Releases workflow
 
-Every push to `main` or `master` builds the portable zip on GitHub Actions and publishes a GitHub Release whose tag is the next version (`v0.1.<run number>`). See `.github/workflows/portable.yml`.
+Every push to `main` or `master` builds both the full `frametag-portable-windows-x64.zip` bundle and the lightweight `frametag-update-windows-x64.zip` archive (`frametag.exe`, `README.md`, and `LICENSE`) on GitHub Actions, then publishes a GitHub Release whose tag is the next version (`v0.1.<run number>`). See `.github/workflows/portable.yml`.
 
 ## License
 

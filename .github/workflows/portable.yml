@@ -26,6 +26,8 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Build release
+        env:
+          FRAMETAG_RELEASE_TAG: v${{ env.VERSION_SERIES }}.${{ github.run_number }}
         run: cargo build --release --locked
 
       - name: Fetch FFmpeg and FFprobe
@@ -48,6 +50,7 @@ jobs:
           Copy-Item README.md "$folder\README.md"
           Copy-Item LICENSE "$folder\LICENSE"
           Compress-Archive -Path $folder -DestinationPath "dist\$env:APP_NAME-portable-windows-x64.zip" -CompressionLevel Optimal -Force
+          Compress-Archive -Path "$folder\$env:APP_NAME.exe", "$folder\README.md", "$folder\LICENSE" -DestinationPath "dist\$env:APP_NAME-update-windows-x64.zip" -CompressionLevel Optimal -Force
           Get-ChildItem dist
 
       - name: Publish release
@@ -56,4 +59,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = "v$env:VERSION_SERIES.${{ github.run_number }}"
-          gh release create $tag "dist\$env:APP_NAME-portable-windows-x64.zip" --title "$env:APP_NAME $tag" --generate-notes --target "${{ github.sha }}"
+          gh release create $tag "dist\$env:APP_NAME-portable-windows-x64.zip" "dist\$env:APP_NAME-update-windows-x64.zip" --title "$env:APP_NAME $tag" --generate-notes --target "${{ github.sha }}"
