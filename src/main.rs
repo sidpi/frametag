@@ -35,7 +35,7 @@ fn run_gui() {
                 ..Default::default()
             },
             |window, cx| {
-                window.set_window_title("Title Changer");
+                window.set_window_title("FrameTag");
                 cx.new(|cx| TitleChanger::new(window, cx))
             },
         )

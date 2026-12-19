@@ -659,7 +659,7 @@ fn header(ffmpeg_ready: bool, install_button: GlassButton) -> Div {
                         .text_size(px(22.))
                         .font_weight(FontWeight::BOLD)
                         .text_color(rgb(TEXT))
-                        .child("Title Changer"),
+                        .child("FrameTag"),
                 )
                 .child(
                     div()

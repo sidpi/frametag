@@ -1,7 +1,10 @@
 [package]
-name = "title-changer"
+name = "frametag"
 version = "0.1.0"
 edition = "2024"
+description = "Desktop app to read and edit video metadata in any format, with scripted edits driven by Rune"
+license = "MIT"
+repository = "https://github.com/sidpi/frametag"
 
 [dependencies]
 ffmpeg-sidecar = "2.7.1"
