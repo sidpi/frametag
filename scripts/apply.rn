@@ -1,0 +1,3 @@
+pub fn apply(path, tags) {
+    video::set_tags(path, tags);
+}

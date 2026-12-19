@@ -1,0 +1,18 @@
+[package]
+name = "title-changer"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+ffmpeg-sidecar = "2.7.1"
+futures = "0.3"
+glassloom = { version = "0.2", features = ["windows-glass"] }
+mp4ameta = "0.13.0"
+rune = "0.14.2"
+serde_json = "1"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2
