@@ -49,7 +49,7 @@ Sentence case everywhere. No tracked-out uppercase labels, no gradient text, no 
 - **Dependency action** — "Get FFmpeg", shown only next to the missing-dependency chip.
 - **Status chip** — full pill, 12 px text: "FFmpeg ready" (Good on `#10251F`) or "FFmpeg missing" (Accent on `#2A1B12`).
 - **Notice line** — one sentence, animated in on change, never a dialog.
-- **Progress bar** — footer, 320 px wide: a 12 px label line ("Writing tags · 42%") above a `GlassProgressView` tinted `Accent`. Determinate with a percentage for FFmpeg download and FFmpeg remux; indeterminate while metadata is being read.
+- **Progress bar** — full width directly below the Save changes row inside the Metadata panel: a 12 px label line ("Writing tags · 42%") above a `GlassProgressView` tinted `Accent`. Determinate with a percentage for FFmpeg download and FFmpeg remux; indeterminate while metadata is being read; hidden when idle.
 - **Spec rows** — label left in Muted, value right in Text; hairline `Line` above the group.
 - **Stream rows** — `kind · codec` left, detail right (resolution, sample rate).
 
@@ -59,7 +59,7 @@ Sentence case everywhere. No tracked-out uppercase labels, no gradient text, no 
 - The whole column sits in one vertical scroll container (`overflow_y_scroll`) so a shorter window never clips content. Both panels keep a 430 px minimum height.
 - Body is two columns: File panel 384 px fixed, Metadata panel fills the rest, 18 px gap.
 - Metadata form: two-column rows (Title | Artist, Album | Genre, Comment | Year); Genre and Year are 180 px.
-- Footer: 320 px progress slot (label + bar when working) + notice line; the slot keeps its width so the layout does not jump.
+- Footer: notice line only; the progress bar sits under Save changes so feedback stays next to the action.
 - Empty state explains what to do in one message; no illustrations, no fake data.
 
 ## 6. Depth & Elevation
@@ -69,7 +69,7 @@ Two layers only: ink canvas with soft backdrop shapes, then glass panels above t
 ## 7. Motion
 
 - **Reveal** — probe results, the metadata form and each new notice fade in and rise 8 px: 420 ms, ease-out-quint, keyed to a sequence number so a new probe replays it.
-- **Working** — glass progress bar in the footer: indeterminate while reading metadata, determinate with a live percentage while writing tags (FFmpeg remux) or downloading FFmpeg. The bar clears when the operation finishes and the notice line takes its place.
+- **Working** — glass progress bar under Save changes: indeterminate while reading metadata, determinate with a live percentage while writing tags (FFmpeg remux) or downloading FFmpeg. The bar clears when the operation finishes and the notice line takes its place.
 - **Controls** — hover, press and recoil come from the Liquid Glass buttons and fields.
 - Motion only confirms a state change; nothing loops in the background, and nothing moves without user action.
 
