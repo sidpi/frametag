@@ -31,6 +31,7 @@ jobs:
       - name: Fetch FFmpeg and FFprobe
         shell: pwsh
         run: |
+          $ProgressPreference = 'SilentlyContinue'
           Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile ffmpeg.zip
           Expand-Archive -Path ffmpeg.zip -DestinationPath ffmpeg
           New-Item -ItemType Directory -Force -Path "dist\$env:APP_NAME-portable" | Out-Null
